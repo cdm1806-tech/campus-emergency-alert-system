@@ -1,0 +1,213 @@
+/* animations.css — Campus Emergency Alert System
+   Motion + notification layer: toast popups, bell/badge feedback,
+   and staggered / pulsing alert cards. Loaded site-wide via header.php. */
+
+/* ---------- Toast container & cards ---------- */
+#ceasToastStack {
+    position: fixed;
+    top: 78px;
+    right: 16px;
+    z-index: 2000;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.ceas-toast {
+    pointer-events: auto;
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+    border-left: 6px solid #6c757d;
+    transform: translateX(120%);
+    opacity: 0;
+    animation: ceasToastIn .45s cubic-bezier(.2,.9,.3,1.3) forwards;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.ceas-toast.leaving {
+    animation: ceasToastOut .35s ease-in forwards;
+}
+
+.ceas-toast::after {
+    /* auto-dismiss progress bar */
+    content: "";
+    position: absolute;
+    left: 0; bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: currentColor;
+    opacity: .35;
+    animation: ceasToastTimer 8s linear forwards;
+}
+
+.ceas-toast .ceas-toast-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: .8rem;
+    letter-spacing: .03em;
+    margin-bottom: 4px;
+}
+
+.ceas-toast .ceas-toast-icon {
+    font-size: 1.05rem;
+    display: inline-block;
+}
+
+.ceas-toast .ceas-toast-title {
+    font-weight: 700;
+    font-size: .95rem;
+    margin-bottom: 2px;
+    color: #212529;
+}
+
+.ceas-toast .ceas-toast-msg {
+    font-size: .82rem;
+    color: #495057;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ceas-toast-critical { border-left-color: #dc3545; color: #dc3545; animation: ceasToastIn .45s cubic-bezier(.2,.9,.3,1.3) forwards, ceasCriticalShake .5s ease .5s 2; }
+.ceas-toast-high     { border-left-color: #fd7e14; color: #fd7e14; }
+.ceas-toast-medium   { border-left-color: #0d6efd; color: #0d6efd; }
+.ceas-toast-low      { border-left-color: #198754; color: #198754; }
+
+@keyframes ceasToastIn {
+    0%   { transform: translateX(120%); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+@keyframes ceasToastOut {
+    0%   { transform: translateX(0); opacity: 1; max-height: 200px; margin-bottom: 10px; }
+    100% { transform: translateX(120%); opacity: 0; max-height: 0; margin-bottom: 0; padding-top:0; padding-bottom:0; }
+}
+@keyframes ceasToastTimer {
+    from { width: 100%; }
+    to   { width: 0%; }
+}
+@keyframes ceasCriticalShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+}
+
+/* ---------- Navbar bell + badge ---------- */
+.bell-icon { display: inline-block; transform-origin: 50% 0%; }
+.bell-icon.ringing { animation: ceasBellRing 0.7s ease-in-out; }
+
+@keyframes ceasBellRing {
+    0%   { transform: rotate(0); }
+    15%  { transform: rotate(18deg); }
+    30%  { transform: rotate(-16deg); }
+    45%  { transform: rotate(12deg); }
+    60%  { transform: rotate(-8deg); }
+    75%  { transform: rotate(4deg); }
+    100% { transform: rotate(0); }
+}
+
+#unreadBadge.bump { animation: ceasBadgeBump .4s ease; }
+@keyframes ceasBadgeBump {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.5); }
+    100% { transform: scale(1); }
+}
+
+/* ---------- Alert cards (alerts.php list, dashboard list) ---------- */
+.alert-card-animated {
+    opacity: 0;
+    animation: ceasCardIn .45s ease forwards;
+}
+@keyframes ceasCardIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Pulsing glow ring for high-severity / critical cards, like a soft siren.
+   Implemented on a ::after pseudo-element (not the card itself) so its
+   `animation` shorthand can never collide with / override the card's own
+   fade-in animation from .alert-card-animated. Bootstrap cards are already
+   position:relative, so no extra positioning is needed on .card. */
+.severity-pulse {
+    position: relative;
+}
+.severity-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: ceasSeverityPulse 1.8s ease-in-out infinite;
+}
+@keyframes ceasSeverityPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220,53,69,0.45); }
+    50%      { box-shadow: 0 0 0 10px rgba(220,53,69,0); }
+}
+.severity-pulse.severity-high::after {
+    animation-name: ceasSeverityPulseHigh;
+}
+@keyframes ceasSeverityPulseHigh {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(253,126,20,0.4); }
+    50%      { box-shadow: 0 0 0 10px rgba(253,126,20,0); }
+}
+
+.siren-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #dc3545;
+    margin-right: 6px;
+    animation: ceasSirenBlink 1s steps(1) infinite;
+}
+@keyframes ceasSirenBlink {
+    0%, 49%  { opacity: 1; }
+    50%, 100% { opacity: .25; }
+}
+
+/* ---------- Broadcast form feedback (admin) ---------- */
+.ceas-flash-success {
+    animation: ceasFlashSuccess 1.1s ease;
+}
+@keyframes ceasFlashSuccess {
+    0%   { background-color: rgba(25,135,84,.25); }
+    100% { background-color: transparent; }
+}
+
+.btn-broadcasting {
+    position: relative;
+    pointer-events: none;
+    opacity: .85;
+}
+.btn-broadcasting .ceas-spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.5);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: ceasSpin .6s linear infinite;
+    margin-right: 6px;
+    vertical-align: -2px;
+}
+@keyframes ceasSpin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .ceas-toast, .bell-icon.ringing, #unreadBadge.bump, .alert-card-animated,
+    .severity-pulse::after, .siren-dot, .ceas-flash-success, .btn-broadcasting .ceas-spinner {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
