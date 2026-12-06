@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+telegram_history.json
+chat_history.json
+notes.json
